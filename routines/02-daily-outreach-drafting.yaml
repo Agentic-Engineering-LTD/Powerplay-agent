@@ -1,0 +1,36 @@
+# Daily outreach drafting routine
+#
+# Wakes the Outreach Writer in the afternoon (after Buyer Finder has had
+# the morning to produce dossiers) to draft outreach for any newly-
+# completed buyer profiles.
+
+name: "Daily outreach drafting"
+description: >
+  Wakes Outreach Writer weekday afternoons at 14:00 Europe/London to
+  draft Touch 1/2/3 emails and one-pagers for completed dossiers, and
+  to action approvals/changes-requested from Dan's review queue.
+
+cron: "0 14 * * 1-5"   # 14:00 Mon-Fri
+timezone: "Europe/London"
+
+agent_id: "REPLACE_WITH_OUTREACH_WRITER_AGENT_ID"
+
+wake_context:
+  reason: "schedule"
+  purpose: "daily_outreach_drafting"
+  project_id: "REPLACE_WITH_EU_PILOT_PROJECT_ID"
+
+concurrency_policy: "skip_if_running"
+skip_if_no_work: true
+
+paused: true   # start paused
+
+notes: |
+  Same gating as buyer-research routine:
+  1. Buyers sheet must contain rows with status=complete and
+     outreach_status=NULL.
+  2. Outlook Drafts integration confirmed via test draft.
+  3. Dan ready to review.
+
+  Daily cap inside the agent: 5 fresh draft sets per heartbeat,
+  max 3 moved to Pilot/ReadyToSend per day.

@@ -1,0 +1,41 @@
+# Weekly digest routine
+#
+# Wakes the Chief of Staff every Monday at 08:00 Europe/London to compose
+# the weekly digest for LMiles. The digest then routes to the CEO for
+# review before being released for send.
+
+name: "Weekly Monday digest"
+description: >
+  Wakes Chief of Staff every Monday at 08:00 Europe/London to compose
+  the weekly digest. The agent pulls metrics from the Excel tracker,
+  composes per the weekly-digest skill, drafts into LMiles' Outlook with
+  category Pilot/DigestPending, and opens an issue for CEO sign-off via
+  the review-stage execution policy.
+
+cron: "0 8 * * 1"   # 08:00 every Monday
+timezone: "Europe/London"
+
+agent_id: "REPLACE_WITH_CHIEF_OF_STAFF_AGENT_ID"
+
+wake_context:
+  reason: "schedule"
+  purpose: "weekly_digest"
+  project_id: "REPLACE_WITH_EU_PILOT_PROJECT_ID"
+
+concurrency_policy: "skip_if_running"
+skip_if_no_work: false   # always run on Monday
+
+paused: true
+
+notes: |
+  Even in a quiet week, the digest runs. A short digest reporting
+  low activity is more valuable than no digest — it confirms the
+  pilot is alive and the operator knows nothing's broken.
+
+  CEO review stage is enforced by the issue's execution policy, not
+  by this routine. The Chief of Staff opens the digest issue with
+  the review stage already set; the CEO is notified and reviews
+  before the digest releases.
+
+  Set paused=false from week 3 (first real digest after soft launch
+  in week 2). Weeks 0-2 use ad-hoc internal updates instead.

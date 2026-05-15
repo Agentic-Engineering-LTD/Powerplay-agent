@@ -1,0 +1,41 @@
+# Twice-daily reply monitoring routine
+#
+# Wakes the Chief of Staff twice a day to sweep LMiles' inbox for replies
+# to pilot outreach, classify them, and surface anything needing human
+# attention.
+#
+# Two wakes per day rather than continuous polling — lower API cost,
+# fast enough to catch positive leads within working hours.
+
+name: "Reply monitoring sweep"
+description: >
+  Wakes Chief of Staff at 11:00 and 16:00 Europe/London weekdays to
+  scan LMiles' Inbox (and Mimecast quarantine digests if present) for
+  replies to pilot outreach. Classifies each reply per the
+  reply-classification taxonomy and updates Outreach rows.
+
+cron: "0 11,16 * * 1-5"   # 11:00 and 16:00 Mon-Fri
+timezone: "Europe/London"
+
+agent_id: "REPLACE_WITH_CHIEF_OF_STAFF_AGENT_ID"
+
+wake_context:
+  reason: "schedule"
+  purpose: "reply_monitoring"
+  project_id: "REPLACE_WITH_EU_PILOT_PROJECT_ID"
+
+concurrency_policy: "skip_if_running"
+skip_if_no_work: false   # always sweep, even if no work last time
+
+paused: true
+
+notes: |
+  This routine should activate WITH the outreach-drafting routine.
+  No point monitoring for replies before there's been a send.
+
+  Watermark: the agent reads _AgentState!last_inbox_check to determine
+  what's new. If that cell is empty on first run, the agent looks back
+  7 days as a safety net.
+
+  If Mimecast quarantine is delivered to a specific folder (configured
+  at Strategy Day), the agent reads that folder too.

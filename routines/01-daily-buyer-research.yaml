@@ -1,0 +1,47 @@
+# Daily buyer research routine
+#
+# Wakes the Buyer Finder agent on weekday mornings to work through pending
+# seed list entries. Cap of 5 fresh starts per wake is enforced inside
+# the agent's HEARTBEAT, not by Paperclip.
+#
+# Replace agent_id and project_id with the UUIDs from the imported
+# company. They are NOT known at package-write time.
+
+name: "Daily buyer research"
+description: >
+  Wakes Buyer Finder weekday mornings at 09:00 Europe/London to research
+  the next batch of pending seed list entries and produce verified buyer
+  dossiers.
+
+# Cron in Europe/London local time
+cron: "0 9 * * 1-5"   # 09:00 Mon-Fri
+timezone: "Europe/London"
+
+# Target agent — replace UUID at deploy time
+agent_id: "REPLACE_WITH_BUYER_FINDER_AGENT_ID"
+
+# Wake context the routine injects into the agent's environment
+wake_context:
+  reason: "schedule"
+  purpose: "daily_buyer_research"
+  project_id: "REPLACE_WITH_EU_PILOT_PROJECT_ID"
+
+# Concurrency: never overlap with itself
+concurrency_policy: "skip_if_running"
+
+# Whether to skip the wake if no work is queued
+skip_if_no_work: true   # the agent's first action is to check the Seed sheet
+
+# Active toggle — set to true at deploy
+paused: true   # start paused; flip to false after calibration
+
+# Notes for the operator
+notes: |
+  This routine should remain paused until:
+  1. The Seed sheet has at least 10 rows of pending retailer + role pairs.
+  2. The Buyer Finder's Hunter.io and Graph credentials are confirmed
+     working via a manual test heartbeat.
+  3. Dan has confirmed he's ready to review incoming dossiers.
+
+  After the soft launch (Week 2), set paused=false. The Buyer Finder
+  will then run automatically each weekday morning.
